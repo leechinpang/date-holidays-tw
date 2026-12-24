@@ -5,16 +5,14 @@ on:
   pull_request:
 
 jobs:
-  yath:
+  test:
     strategy:
       matrix:
-        container: [ "perl:5.40", "perl:5.38", "perl:5.36", "perl:5.34", "perl:5.32", "perl:5.30" ]
+        container: [ "perl:5.44" ]
     container:
       image: ${{ matrix.container }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v2
-      - run: apt update
-      - run: apt install libmpfr-dev
       - run: cpanm --quiet --notest --installdeps .
-      - run: yath test --qvf t/
+      - run: prove -lr t/

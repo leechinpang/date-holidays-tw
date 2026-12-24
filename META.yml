@@ -4,7 +4,6 @@ author:
   - 'Kang-min Liu C<< <gugod@gugod.org> >>'
   - 'Wei-Hon Chen'
 build_requires:
-  App::Yath: '0'
   Test2::V0: '0'
 configure_requires:
   Module::Build::Tiny: '0.044'
@@ -19,9 +18,6 @@ provides:
   Date::Holidays::TW:
     file: lib/Date/Holidays/TW.pm
     version: v0.9.0
-requires:
-  DateTime: '0'
-  DateTime::Calendar::Chinese: '0'
 resources:
   bugtracker: https://github.com/perltaiwan/Date-Holidays-TW/issues
   repository: https://github.com/perltaiwan/Date-Holidays-TW.git
