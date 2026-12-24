@@ -1,5 +1,13 @@
+{{$NEXT}}
+  - Fix 2022 Lunar New Year names and the missing 0203 table key.
+  - Drop empty table rows that marked makeup workdays and commemorative workdays.
+  - Treat years with an official table as authoritative.
+  - Detect Lunar New Year's Eve on both lunar 12/29 and 12/30.
+  - Correct the Qingming fallback formula and April 4-6 window.
+  - Return a copy from tw_holidays so callers cannot mutate the cache.
+
 v0.9.0 2026-10-19T22:02:23+0900
-  - Add caelndar data of 2027
+  - Add calendar data of 2027
 
 v0.8.0 2025-07-02T21:20:48+0900
   - Add calendar data of 2026

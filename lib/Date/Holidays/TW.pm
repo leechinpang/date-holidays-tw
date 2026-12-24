@@ -23,7 +23,7 @@ my %FOLK_LUNAR = (
     '0103' => '春節',
     '0505' => '端午節',
     '0815' => '中秋節',
-    '1230' => '農曆除夕',
+    # New Year's Eve is the day before lunar 1/1, which may be 12/29 or 12/30.
     # '????' => '清明節' (民族掃墓節)
 );
 
@@ -51,19 +51,16 @@ my %CAL = (
         "0215" => "調整放假日",
         "0216" => "星期六、星期日",
         "0217" => "星期六、星期日",
-        "0223" => "",
         "0224" => "星期日",
         "0228" => "和平紀念日",
         "0302" => "星期六、星期日",
         "0303" => "星期六、星期日",
-        "0308" => "",
         "0309" => "星期六、星期日",
         "0310" => "星期六、星期日",
         "0316" => "星期六、星期日",
         "0317" => "星期六、星期日",
         "0323" => "星期六、星期日",
         "0324" => "星期六、星期日",
-        "0329" => "",
         "0330" => "星期六、星期日",
         "0331" => "星期六、星期日",
         "0404" => "清明節、兒童節",
@@ -114,10 +111,8 @@ my %CAL = (
         "0825" => "星期六、星期日",
         "0831" => "星期六、星期日",
         "0901" => "星期六、星期日",
-        "0903" => "",
         "0907" => "星期六、星期日",
         "0908" => "星期六、星期日",
-        "0914" => "",
         "0915" => "星期日",
         "0919" => "中秋節",
         "0920" => "調整放假日",
@@ -132,14 +127,12 @@ my %CAL = (
         "1013" => "星期六、星期日",
         "1019" => "星期六、星期日",
         "1020" => "星期六、星期日",
-        "1025" => "",
         "1026" => "星期六、星期日",
         "1027" => "星期六、星期日",
         "1102" => "星期六、星期日",
         "1103" => "星期六、星期日",
         "1109" => "星期六、星期日",
         "1110" => "星期六、星期日",
-        "1112" => "",
         "1116" => "星期六、星期日",
         "1117" => "星期六、星期日",
         "1123" => "星期六、星期日",
@@ -152,7 +145,6 @@ my %CAL = (
         "1215" => "星期六、星期日",
         "1221" => "星期六、星期日",
         "1222" => "星期六、星期日",
-        "1225" => "",
         "1228" => "星期六、星期日",
         "1229" => "星期六、星期日",
     },
@@ -236,7 +228,6 @@ my %CAL = (
         "0824" => "星期六、星期日",
         "0830" => "星期六、星期日",
         "0831" => "星期六、星期日",
-        "0903" => "",
         "0906" => "星期六、星期日",
         "0907" => "星期六、星期日",
         "0908" => "中秋節",
@@ -259,7 +250,6 @@ my %CAL = (
         "1102" => "星期六、星期日",
         "1108" => "星期六、星期日",
         "1109" => "星期六、星期日",
-        "1112" => "",
         "1115" => "星期六、星期日",
         "1116" => "星期六、星期日",
         "1122" => "星期六、星期日",
@@ -272,8 +262,6 @@ my %CAL = (
         "1214" => "星期六、星期日",
         "1220" => "星期六、星期日",
         "1221" => "星期六、星期日",
-        "1225" => "",
-        "1227" => "",
         "1228" => "星期六、星期日",
     },
     2015 => {
@@ -406,7 +394,6 @@ my %CAL = (
         "0117" => "星期六、星期日",
         "0123" => "星期六、星期日",
         "0124" => "星期六、星期日",
-        "0130" => "",
         "0131" => "星期六、星期日",
         "0206" => "星期六、星期日",
         "0207" => "農曆除夕",
@@ -450,7 +437,6 @@ my %CAL = (
         "0522" => "星期六、星期日",
         "0528" => "星期六、星期日",
         "0529" => "星期六、星期日",
-        "0604" => "",
         "0605" => "星期六、星期日",
         "0609" => "端午節",
         "0610" => "調整放假日",
@@ -480,7 +466,6 @@ my %CAL = (
         "0828" => "星期六、星期日",
         "0903" => "軍人節",
         "0904" => "星期六、星期日",
-        "0910" => "",
         "0911" => "星期六、星期日",
         "0915" => "中秋節",
         "0916" => "調整放假日",
@@ -536,7 +521,6 @@ my %CAL = (
         "0205" => "星期六、星期日",
         "0211" => "星期六、星期日",
         "0212" => "星期六、星期日",
-        "0218" => "",
         "0219" => "星期六、星期日",
         "0225" => "星期六、星期日",
         "0226" => "星期六、星期日",
@@ -573,7 +557,6 @@ my %CAL = (
         "0528" => "星期六、星期日",
         "0529" => "調整放假日",
         "0530" => "端午節",
-        "0603" => "",
         "0604" => "星期六、星期日",
         "0610" => "星期六、星期日",
         "0611" => "星期六、星期日",
@@ -607,7 +590,6 @@ my %CAL = (
         "0917" => "星期六、星期日",
         "0923" => "星期六、星期日",
         "0924" => "星期六、星期日",
-        "0930" => "",
         "1001" => "星期六、星期日",
         "1004" => "中秋節",
         "1007" => "星期六、星期日",
@@ -670,7 +652,6 @@ my %CAL = (
         "0318" => "星期六、星期日",
         "0324" => "星期六、星期日",
         "0325" => "星期六、星期日",
-        "0331" => "",
         "0401" => "星期六、星期日",
         "0404" => "兒童節",
         "0405" => "民族掃墓節（清明節）",
@@ -754,7 +735,6 @@ my %CAL = (
         "1209" => "星期六、星期日",
         "1215" => "星期六、星期日",
         "1216" => "星期六、星期日",
-        "1222" => "",
         "1223" => "星期六、星期日",
         "1229" => "星期六、星期日",
         "1230" => "星期六、星期日",
@@ -766,7 +746,6 @@ my %CAL = (
         "0106" => "星期六、星期日",
         "0112" => "星期六、星期日",
         "0113" => "星期六、星期日",
-        "0119" => "",
         "0120" => "星期六、星期日",
         "0126" => "星期六、星期日",
         "0127" => "星期六、星期日",
@@ -781,7 +760,6 @@ my %CAL = (
         "0210" => "星期六、星期日",
         "0216" => "星期六、星期日",
         "0217" => "星期六、星期日",
-        "0223" => "",
         "0224" => "星期六、星期日",
         "0228" => "和平紀念日",
         "0301" => "調整放假日",
@@ -853,7 +831,6 @@ my %CAL = (
         "0922" => "星期六、星期日",
         "0928" => "星期六、星期日",
         "0929" => "星期六、星期日",
-        "1005" => "",
         "1006" => "星期六、星期日",
         "1010" => "國慶日",
         "1011" => "調整放假日",
@@ -901,7 +878,6 @@ my %CAL = (
         "0202" => "星期六、星期日",
         "0208" => "星期六、星期日",
         "0209" => "星期六、星期日",
-        "0215" => "",
         "0216" => "星期六、星期日",
         "0222" => "星期六、星期日",
         "0223" => "星期六、星期日",
@@ -941,7 +917,6 @@ my %CAL = (
         "0607" => "星期六、星期日",
         "0613" => "星期六、星期日",
         "0614" => "星期六、星期日",
-        "0620" => "",
         "0621" => "星期六、星期日",
         "0625" => "端午節",
         "0626" => "調整放假日",
@@ -972,7 +947,6 @@ my %CAL = (
         "0913" => "星期六、星期日",
         "0919" => "星期六、星期日",
         "0920" => "星期六、星期日",
-        "0926" => "",
         "0927" => "星期六、星期日",
         "1001" => "中秋節",
         "1002" => "調整放假日",
@@ -1025,7 +999,6 @@ my %CAL = (
         "0214" => "春節",
         "0215" => "補假",
         "0216" => "補假",
-        "0220" => "",
         "0221" => "星期六、星期日",
         "0227" => "星期六、星期日",
         "0228" => "和平紀念日",
@@ -1085,10 +1058,8 @@ my %CAL = (
         "0822" => "星期六、星期日",
         "0828" => "星期六、星期日",
         "0829" => "星期六、星期日",
-        "0903" => "",
         "0904" => "星期六、星期日",
         "0905" => "星期六、星期日",
-        "0911" => "",
         "0912" => "星期六、星期日",
         "0918" => "星期六、星期日",
         "0919" => "星期六、星期日",
@@ -1136,11 +1107,11 @@ my %CAL = (
         "0123" => "星期六、星期日",
         "0129" => "星期六、星期日",
         "0130" => "星期六、星期日",
-        "0131" => "調整放假日",
-        "0201" => "農曆除夕",
+        "0131" => "農曆除夕",
+        "0201" => "春節",
         "0202" => "春節",
-        "0233" => "春節",
-        "0204" => "春節",
+        "0203" => "春節",
+        "0204" => "調整放假",
         "0205" => "星期六、星期日",
         "0206" => "星期六、星期日",
         "0212" => "星期六、星期日",
@@ -1211,7 +1182,7 @@ my %CAL = (
 
         "0903" => "星期六、星期日",
         "0904" => "星期六、星期日",
-        "0909" => "調整放假日",
+        "0909" => "補假",
         "0910" => "中秋節",
         "0911" => "星期六、星期日",
         "0917" => "星期六、星期日",
@@ -1876,12 +1847,12 @@ sub tw_holidays {
     $year = sprintf('%04d', $year);
 
     unless ($_reified{$year}) {
-        my %holidays = %NATIONAL;
+        my %holidays;
 
         my $dt = DateTime->new( year => $year, month => 1, day => 1, time_zone => 'Asia/Taipei' );
         while ($dt->year == $year) {
             my $h = __is_tw_holiday($dt);
-            if (defined($h)) {
+            if ($h) {
                 my $mmdd = $dt->strftime('%m%d');
                 $holidays{$mmdd} = $h;
             }
@@ -1892,7 +1863,7 @@ sub tw_holidays {
         $_reified{$year} = \%holidays;
     }
 
-    return $_reified{$year};
+    return { %{ $_reified{$year} } };
 }
 
 sub is_tw_holiday {
@@ -1911,11 +1882,32 @@ sub __is_tw_holiday {
     my ($dt) = @_;
     my $mmdd = $dt->strftime('%m%d');
     my $year = $dt->year;
-    return $CAL{$year}{$mmdd} // $NATIONAL{$mmdd} // __is_qingming($dt) // __is_tw_lunar_holiday($dt)
+
+    # Years with an official table are authoritative, including makeup workdays
+    # that are absent from the table.
+    if (exists $CAL{$year}) {
+        my $name = $CAL{$year}{$mmdd};
+        return undef unless defined $name && length $name;
+        return $name;
+    }
+
+    my $national = $NATIONAL{$mmdd};
+    my $qingming = __is_qingming($dt);
+    if ($national && $qingming) {
+        return '兒童節及民族掃墓節';
+    }
+    return $national // $qingming // __is_tw_lunar_holiday($dt);
 }
 
 sub __is_tw_lunar_holiday {
     my ($dt) = @_;
+
+    my $tomorrow = $dt->clone->add(days => 1);
+    my $next_lunar = DateTime::Calendar::Chinese->from_object(object => $tomorrow);
+    if (!$next_lunar->leap_month && $next_lunar->month == 1 && $next_lunar->day == 1) {
+        return '農曆除夕';
+    }
+
     my $lunar_date = DateTime::Calendar::Chinese->from_object(object => $dt);
     return undef if $lunar_date->leap_month;
     my $lunar_mmdd = sprintf('%02d%02d', $lunar_date->month, $lunar_date->day);
@@ -1925,12 +1917,12 @@ sub __is_tw_lunar_holiday {
 sub __is_qingming {
     # Thanks Wei-Hon Chen for the formula.
     my $dt = $_[0];
-    return undef unless $dt->month == 4 && 3 < $dt->day && $dt->day < 6;
+    return undef unless $dt->month == 4 && $dt->day >= 4 && $dt->day <= 6;
     my $year = $dt->year;
-    die "Unsupported" if $year < 1901 || 2100 < $year;
+    return undef if $year < 1901 || $year > 2100;
     my $Y = ($year % 100);
-    my $C = (1901 <= $year && $year < 2001) ? 5.59 : 4.81;
-    my $n = int($Y * 0.2422 + 4.81) - int($Y / 4);
+    my $C = ($year < 2001) ? 5.59 : 4.81;
+    my $n = int($Y * 0.2422 + $C) - int($Y / 4);
     return $dt->day == $n ? '民族掃墓節' : undef;
 }
 
@@ -1971,13 +1963,13 @@ whether the given date is an holiday or not -- which is not
 implemented at this version.
 
 The current implementation includes all known holidays from year 2013
-and 2024 in a lookup table and should therefore correctly determine
-holidays in those years. It should also determine most of the future
-holidays correctly with some basic compuation, except for the ones
-generated by the weekend-compensation rules, which is somewhat
-ambiguous.
+through 2027 in a lookup table and should therefore correctly determine
+holidays in those years. For years without a table, the module can still
+identify fixed national holidays, Qingming, lunar festivals, and Lunar
+New Year's Eve. Weekend compensation, makeup workdays, and holidays that
+exist only in a published annual calendar are not inferred.
 
-Conventionally the holiday calendar for the next year is announcend at
+Conventionally the holiday calendar for the next year is announced at
 the end of June and we could start to mix the new information into the
 lookup table in this module.
 
