@@ -14,4 +14,8 @@ is is_tw_holiday(2024, 4, 4), T(), "Qingming in 2024.";
 
 is is_tw_holiday(2020, 10, 1), T(), "Mid-autum festival in 2020.";
 
+is is_tw_holiday(2013, 2, 23), F(), 'makeup work Saturday is not a holiday';
+is is_tw_holiday(2013, 2, 24), T(), 'Sunday remains a holiday in table years';
+
 done_testing;
+

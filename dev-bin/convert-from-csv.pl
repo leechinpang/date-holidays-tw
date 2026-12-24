@@ -1,17 +1,16 @@
 #!/usr/bin/env perl
 
-=head1 CSV ?
-
+=head1 CSV
 
 The CSV can be downloaded from:
 
      https://data.gov.tw/dataset/14718
 
-Download the one named: 114年中華民國政府行政機關辦公日曆表
+Download the file named like: 116年中華民國政府行政機關辦公日曆表
 
-The text in that CSV file is already encoded as UTF-8 and can be directly fed to this progrm:
+The text in that CSV file is already encoded as UTF-8 and can be directly fed to this program:
 
-    perl ./dev-bin/convert-from-csv.pl ~/Downloads/111年 中華民國政府行政機關辦公日曆表.csv
+    perl ./dev-bin/convert-from-csv.pl ~/Downloads/116年中華民國政府行政機關辦公日曆表.csv
 
 =cut
 
@@ -30,15 +29,28 @@ $_ = <$fh>; # throw away the header line with BOM.
 
 while ( my $row = $csv->getline($fh) ) {
     # 西元日期,星期,是否放假,備註
-    my ($date, $weekday, $is_holiday,$description) = @$row;
+    my ($date, $weekday, $is_holiday, $description) = @$row;
     my ($year, $month, $day) = $date =~ m{^(....)(..)(..)$};
 
-    if ($is_holiday) {
-        my $mmdd = sprintf '%02d%02d', $month, $day;
+    # Official files use 0 for a workday and 2 for a holiday.
+    next unless defined $is_holiday && $is_holiday eq '2';
 
-        $description = "星期六、星期日" if !$description && $is_holiday && ($weekday eq "六" || $weekday eq "日");
-        $CAL{$year}{$mmdd} = $description;
+    my $mmdd = sprintf '%02d%02d', $month, $day;
+    $description //= '';
+    $description =~ s/^\s+|\s+$//g;
+
+    if ($description eq '') {
+        if ($weekday eq '六' || $weekday eq '日' || $weekday eq '星期六' || $weekday eq '星期日') {
+            $description = '星期六、星期日';
+        }
+        else {
+            $description = '放假';
+        }
     }
+
+    $description =~ s/\\/\\\\/g;
+    $description =~ s/"/\\"/g;
+    $CAL{$year}{$mmdd} = $description;
 }
 close($fh);
 
