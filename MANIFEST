@@ -9,6 +9,21 @@ README
 cpanfile
 dev-bin/convert-from-csv.pl
 lib/Date/Holidays/TW.pm
+lib/Date/Holidays/TW/calendar/2013.tsv
+lib/Date/Holidays/TW/calendar/2014.tsv
+lib/Date/Holidays/TW/calendar/2015.tsv
+lib/Date/Holidays/TW/calendar/2016.tsv
+lib/Date/Holidays/TW/calendar/2017.tsv
+lib/Date/Holidays/TW/calendar/2018.tsv
+lib/Date/Holidays/TW/calendar/2019.tsv
+lib/Date/Holidays/TW/calendar/2020.tsv
+lib/Date/Holidays/TW/calendar/2021.tsv
+lib/Date/Holidays/TW/calendar/2022.tsv
+lib/Date/Holidays/TW/calendar/2023.tsv
+lib/Date/Holidays/TW/calendar/2024.tsv
+lib/Date/Holidays/TW/calendar/2025.tsv
+lib/Date/Holidays/TW/calendar/2026.tsv
+lib/Date/Holidays/TW/calendar/2027.tsv
 metamerge.json
 t/2017.t
 t/2018.t
@@ -21,4 +36,5 @@ t/2026.t
 t/2027.t
 t/convert-from-csv.t
 t/fallback.t
+t/official.t
 t/simple.t
