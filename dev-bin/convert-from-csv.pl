@@ -8,16 +8,17 @@ The CSV can be downloaded from:
 
 Download the file named like: 116年中華民國政府行政機關辦公日曆表
 
-The text in that CSV file is already encoded as UTF-8 and can be directly fed to this program:
+Most of those CSV files are UTF-8. The 2025 update is Big5. This program
+accepts either encoding and writes the TSV calendar used by the module:
 
-    perl ./dev-bin/convert-from-csv.pl ~/Downloads/116年中華民國政府行政機關辦公日曆表.csv
+    perl ./dev-bin/convert-from-csv.pl ~/Downloads/116年中華民國政府行政機關辦公日曆表.csv \
+        > lib/Date/Holidays/TW/calendar/2027.tsv
 
 =cut
 
 use v5.44;
 use utf8;
-
-my %CAL;
+use Encode qw(decode);
 
 {
     no warnings 'experimental::signature_named_parameters';
@@ -55,16 +56,19 @@ my %CAL;
         my ($year, $month, $day) = ($date // '') =~ m{^(....)(..)(..)$} or return ();
         my $mmdd = sprintf '%02d%02d', $month, $day;
         my $name = holiday_description(weekday => $weekday, description => $description);
-        $name =~ s/\\/\\\\/g;
-        $name =~ s/"/\\"/g;
         return ($year, $mmdd, $name);
     }
 }
 
-sub slurp_utf8 ($path) {
-    open my $fh, '<:utf8', $path or die $!;
+sub slurp_calendar ($path) {
+    open my $fh, '<:raw', $path or die $!;
     local $/;
-    return scalar <$fh>;
+    my $bytes = <$fh>;
+    close $fh;
+    $bytes =~ s/^\xEF\xBB\xBF//;
+    my $text = eval { decode('UTF-8', $bytes, 1) };
+    return $text if defined $text;
+    return decode('Big5', $bytes);
 }
 
 sub data_lines ($text) {
@@ -86,22 +90,14 @@ sub entries (@lines) {
     } @lines;
 }
 
-sub cal_source (@triples) {
-    my %cal;
+sub tsv_source (@triples) {
+    my %day;
     for my ($year, $mmdd, $name) (@triples) {
-        $cal{$year}{$mmdd} = $name;
+        $day{$mmdd} = $name;
     }
-    my @years = map {
-        my $year = $_;
-        my $days = $cal{$year};
-        join "\n",
-            "    $year => {",
-            (map { qq{        "$_" => "$days->{$_}",} } sort keys %{$days}),
-            '    },';
-    } sort keys %cal;
-    return join "\n", 'my %CAL = (', @years, ');', '';
+    return join "\n", (map { "$_\t$day{$_}" } sort keys %day), '';
 }
 
 die "usage: $0 calendar.csv\n" unless defined $ARGV[0];
 binmode STDOUT, ':utf8';
-print cal_source(entries(data_lines(slurp_utf8($ARGV[0]))));
+print tsv_source(entries(data_lines(slurp_calendar($ARGV[0]))));
