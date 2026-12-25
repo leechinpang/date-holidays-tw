@@ -1,4 +1,6 @@
 {{$NEXT}}
+  - Correct lunar festival dates that were off by a day or a month outside 2013-2027.
+  - Return undef for an impossible date instead of dying.
   - Cache computed holiday years so repeated lookups reuse the same result.
   - Treat Labor Day and Armed Forces Day as office workdays in years the DGPA calendar does not list them as holidays.
   - Name 2025-09-28 as 孔子誕辰紀念日.

@@ -29,6 +29,15 @@ is is_tw_holiday(1990, 4,  4), '兒童節';
 
 # April 5 outside the supported Qingming range should not die.
 is is_tw_holiday(1900, 4,  5), F();
+is is_tw_holiday(2026, 2, 30), F(), 'impossible date is not a holiday';
+is is_tw_holiday(2027, 2, 29), F(), '2027 is not a leap year';
+
+# These civil dates were wrong in the lunar table.
+is is_tw_holiday(1966, 1, 21), '春節', '1966 Lunar New Year';
+is is_tw_holiday(1966, 2, 21), F(), '1966 table had placed New Year a month late';
+is is_tw_holiday(2031, 6, 24), '端午節', '2031 Dragon Boat Festival';
+is is_tw_holiday(2031,10,  1), '中秋節', '2031 Mid-Autumn Festival';
+is is_tw_holiday(2031, 5, 26), F(), '2031 table had placed Dragon Boat a month early';
 
 # Table years stay authoritative: commemorative workdays and makeup Saturdays
 # are not holidays.
