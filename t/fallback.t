@@ -5,13 +5,14 @@ use Date::Holidays::TW qw(is_tw_holiday tw_holidays);
 
 # 2028 has no official table yet. Fallback should still catch core holidays,
 # including a short-month Lunar New Year's Eve on lunar 12/29.
-is is_tw_holiday(2028, 1,  1), '中華民國開國紀念日';
+is is_tw_holiday(2028, 1,  1), '開國紀念日';
 is is_tw_holiday(2028, 1, 25), '農曆除夕', 'short-month New Year\'s Eve';
 is is_tw_holiday(2028, 1, 26), '春節';
 is is_tw_holiday(2028, 1, 27), '春節';
 is is_tw_holiday(2028, 1, 28), '春節';
 is is_tw_holiday(2028, 2, 28), '和平紀念日';
-is is_tw_holiday(2028, 4,  4), '兒童節及民族掃墓節', 'Qingming falls on Children\'s Day';
+is is_tw_holiday(2028, 4,  4), '兒童節及清明節', 'Qingming falls on Children\'s Day';
+is is_tw_holiday(2030, 4,  5), '清明節', 'fallback years after 2027 use the current Qingming name';
 is is_tw_holiday(2028, 5, 28), '端午節';
 is is_tw_holiday(2028,10,  3), '中秋節';
 is is_tw_holiday(2028,10, 10), '國慶日';
@@ -58,6 +59,6 @@ is tw_holidays(2026)->{'0101'}, '開國紀念日', 'tw_holidays returns a copy';
 
 my $computed = tw_holidays(2028);
 $computed->{'0101'} = 'MUTATED';
-is tw_holidays(2028)->{'0101'}, '中華民國開國紀念日', 'computed tw_holidays returns a copy';
+is tw_holidays(2028)->{'0101'}, '開國紀念日', 'computed tw_holidays returns a copy';
 
 done_testing;
