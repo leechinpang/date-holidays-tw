@@ -294,16 +294,17 @@ sub lunar_dates ($year) {
 }
 
 sub founder_name ($year) {
-    return '開國紀念日' if $year >= 2023 && $year <= 2027;
+    return '開國紀念日' if $year >= 2023;
     return $NATIONAL{'0101'};
 }
 
 sub tomb_name ($year, $same) {
     return '清明節、兒童節' if $same && $year == 2013;
     return '兒童節、民族掃墓節（清明節）' if $same && ($year == 2016 || $year == 2017);
+    return '兒童節及清明節' if $same && $year >= 2026;
     return '兒童節及民族掃墓節' if $same;
-    return '清明節' if $year >= 2026 && $year <= 2027;
-    return '民族掃墓節' if $year == 2014 || $year == 2022 || $year == 2023 || $year < 2015 || $year > 2027;
+    return '清明節' if $year >= 2026;
+    return '民族掃墓節' if $year == 2014 || $year == 2022 || $year == 2023 || $year < 2015;
     return '民族掃墓節（清明節）';
 }
 
