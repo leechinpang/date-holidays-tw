@@ -24,24 +24,18 @@ DESCRIPTION
     for known holidays. It could be used by itself, or under via
     Date::Holidays module.
 
-    Caveat: Due to the rule of weekend-compensation and the fact that the
-    majority of holidays are defined by Chinese calendar (Lunar), it
-    requires some non-trivial amount of computation to correctly determine
-    whether the given date is an holiday or not -- which is not implemented
-    at this version.
+    Holidays are computed. A weekend is a holiday. A memorial day or lunar
+    festival that falls on Saturday is made up on the previous working day,
+    and one that falls on Sunday is made up on the next working day. Lunar
+    New Year's Eve and the Spring Festival are always made up on the
+    following working day. Lunar dates come from a table covering 1900
+    through 2100. Qingming uses the April 4-6 formula.
 
-    The current implementation includes all known holidays from year 2013
-    through 2027 in a lookup table and should therefore correctly determine
-    holidays in those years. For years without a table, the module can still
-    identify fixed national holidays, Qingming, lunar festivals, and Lunar
-    New Year's Eve. Weekend compensation, makeup workdays, and holidays that
-    exist only in a published annual calendar are not inferred.
-
-    Conventionally the holiday calendar for the next year is announced at
-    the end of June and we could start to mix the new information into the
-    lookup table in this module.
-
-    Generally speaking, queries for far future should be avoided.
+    When a year has a published DGPA office calendar, that record is the
+    answer. The calendars for 2013 through 2027 are shipped with the
+    module. Other years use the computation. The next year's calendar is
+    announced at the end of June. Queries outside 1900-2100 should be
+    avoided.
 
 EXPORTABLE FUNCTIONS
 

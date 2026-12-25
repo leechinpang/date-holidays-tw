@@ -1,4 +1,9 @@
 {{$NEXT}}
+  - Cache computed holiday years so repeated lookups reuse the same result.
+  - Treat Labor Day and Armed Forces Day as office workdays in years the DGPA calendar does not list them as holidays.
+  - Name 2025-09-28 as 孔子誕辰紀念日.
+  - Write TSV calendars from the CSV converter, including Big5 input.
+  - Require Perl 5.44.
   - Fix 2022 Lunar New Year names and the missing 0203 table key.
   - Drop empty table rows that marked makeup workdays and commemorative workdays.
   - Treat years with an official table as authoritative.

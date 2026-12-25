@@ -7,6 +7,8 @@ build_requires:
   Test2::V0: '0'
 configure_requires:
   Module::Build::Tiny: '0.044'
+requires:
+  perl: '5.044'
 dynamic_config: 0
 generated_by: 'App::ModuleBuildTiny version 0.051, CPAN::Meta::Converter version 2.150010'
 license: mit

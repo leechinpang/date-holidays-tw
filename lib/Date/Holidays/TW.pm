@@ -234,8 +234,6 @@ my @LUNAR_MMDD = (
     [qw(0208 0209 0210 0211 0612 0918)], # 2100
 );
 
-my @LUNAR_KEY = qw(0000 0101 0102 0103 0505 0815);
-
 sub leap_year ($year) {
     return $year % 4 == 0 && ($year % 100 != 0 || $year % 400 == 0);
 }
@@ -357,9 +355,12 @@ sub official_calendar ($year) {
 }
 
 sub year_holidays ($year) {
-    my $official = official_calendar($year);
-    return $official if $official;
-    return computed_year($year);
+    state %cache;
+    my $key = sprintf '%04d', $year;
+    return $cache{$key} if exists $cache{$key};
+    my $official = official_calendar($key);
+    return $cache{$key} = $official if $official;
+    return $cache{$key} = computed_year($key);
 }
 
 {
@@ -417,8 +418,6 @@ sub computed_year ($year) {
             $put->($py, $pm, $pd, '小年夜', 'cny');
         }
         place_observed($yy, $put);
-        # 2025 lists Teachers' Day only through the Monday makeup.
-        $kind{ymd(2025, 9, 28)} = 'silent' if $yy == 2025;
     }
 
     my $blocked = sub ($key) {
@@ -524,10 +523,9 @@ sub computed_year ($year) {
 
 sub place_observed ($year, $put) {
     my $as = sub ($month, $day, $text, $knd) { $put->($year, $month, $day, $text, $knd) };
-    $as->(5, 1, '勞動節', 'label') if $year >= 2013 && $year <= 2020;
     $as->(5, 1, '勞動節', 'core') if $year >= 2026;
-    $as->(9, 3, '軍人節', 'label') if $year >= 2015 && $year <= 2020;
     $as->(9, 28, '教師節', 'label') if $year == 2013 || $year == 2014;
+    $as->(9, 28, '孔子誕辰紀念日', 'core') if $year == 2025;
     $as->(9, 28, '孔子誕辰紀念日/教師節', 'core') if $year >= 2026;
     $as->(12, 25, '行憲紀念日', 'core') if $year >= 2025;
     $as->(10, 25, '臺灣光復節', 'label') if $year == 2014;
@@ -650,7 +648,9 @@ answer. The computation above is the fallback for every other year.
 The records for 2013-2027 are shipped under
 F<lib/Date/Holidays/TW/calendar> and come from
 L<https://www.dgpa.gov.tw/informationlist?uid=30>.
-F<t/official.t> checks that the computation still matches those records.
+Labor Day and Armed Forces Day are office holidays only in the years
+those calendars list them. F<t/official.t> checks that the computation
+still matches those records.
 A few makeup Saturdays were published on a different week from the
 ordinary rule; those moves are listed in C<apply_makeup_moves>.
 
