@@ -1,4 +1,4 @@
-use Test2::V0;
+use Test::More;
 use utf8;
 use FindBin qw($Bin);
 use File::Temp qw(tempfile);

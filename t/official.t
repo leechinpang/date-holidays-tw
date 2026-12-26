@@ -1,4 +1,4 @@
-use Test2::V0;
+use Test::More;
 use utf8;
 
 use Date::Holidays::TW qw(tw_holidays);
@@ -18,8 +18,8 @@ for my $year (2013 .. 2027) {
         $want{$mmdd} = $name;
     }
     close $fh;
-    is tw_holidays($year), \%want, "$year is answered from the official record";
-    is Date::Holidays::TW::computed_year($year), \%want, "$year rules still match the record";
+    is_deeply tw_holidays($year), \%want, "$year is answered from the official record";
+    is_deeply Date::Holidays::TW::computed_year($year), \%want, "$year rules still match the record";
 }
 
 ok !Date::Holidays::TW::official_calendar(2028), '2028 has no official record yet';

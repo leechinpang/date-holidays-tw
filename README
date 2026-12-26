@@ -37,6 +37,9 @@ DESCRIPTION
     announced at the end of June. Queries outside 1900-2100 should be
     avoided.
 
+    The module is pure Perl. It needs Perl 5.36 or later and uses only
+    core modules, on macOS and Linux.
+
 EXPORTABLE FUNCTIONS
 
  is_tw_holiday

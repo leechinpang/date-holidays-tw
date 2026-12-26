@@ -8,11 +8,10 @@ jobs:
   test:
     strategy:
       matrix:
-        container: [ "perl:5.44" ]
+        container: [ "perl:5.36" ]
     container:
       image: ${{ matrix.container }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v2
-      - run: cpanm --quiet --notest --installdeps .
       - run: prove -lr t/

@@ -16,13 +16,11 @@ accepts either encoding and writes the TSV calendar used by the module:
 
 =cut
 
-use v5.44;
+use v5.36;
 use utf8;
 use Encode qw(decode);
 
 {
-    no warnings 'experimental::signature_named_parameters';
-
     sub csv_fields ($line) {
         my @fields;
         while (length $line) {
@@ -41,7 +39,7 @@ use Encode qw(decode);
         return \@fields;
     }
 
-    sub holiday_description (:$weekday, :$description) {
+    sub holiday_description ($weekday, $description) {
         my $text = $description // '';
         $text =~ s/^\s+|\s+$//g;
         return $text if $text ne '';
@@ -51,11 +49,11 @@ use Encode qw(decode);
             : '放假';
     }
 
-    sub holiday_entry (:$date, :$weekday, :$is_holiday, :$description) {
+    sub holiday_entry ($date, $weekday, $is_holiday, $description) {
         return () unless defined $is_holiday && $is_holiday eq '2';
         my ($year, $month, $day) = ($date // '') =~ m{^(....)(..)(..)$} or return ();
         my $mmdd = sprintf '%02d%02d', $month, $day;
-        my $name = holiday_description(weekday => $weekday, description => $description);
+        my $name = holiday_description($weekday, $description);
         return ($year, $mmdd, $name);
     }
 }
@@ -81,18 +79,14 @@ sub data_lines ($text) {
 sub entries (@lines) {
     return map {
         my ($date, $weekday, $is_holiday, $description) = csv_fields($_)->@*;
-        holiday_entry(
-            date        => $date,
-            weekday     => $weekday,
-            is_holiday  => $is_holiday,
-            description => $description,
-        );
+        holiday_entry($date, $weekday, $is_holiday, $description);
     } @lines;
 }
 
 sub tsv_source (@triples) {
     my %day;
-    for my ($year, $mmdd, $name) (@triples) {
+    for (my $i = 0; $i < @triples; $i += 3) {
+        my ($year, $mmdd, $name) = @triples[$i, $i + 1, $i + 2];
         $day{$mmdd} = $name;
     }
     return join "\n", (map { "$_\t$day{$_}" } sort keys %day), '';
