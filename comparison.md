@@ -10,7 +10,7 @@ Installing the original module ran into its dependency chain. The module require
 
 The fork drops DateTime, DateTime::Calendar::Chinese, and DateTime::Astro. It is pure Perl, needs Perl 5.36 or later, and uses only core modules, on macOS and Linux.
 
-The second reason was to use a faster and more reliable module. The timings below show the fork answering lookups more quickly. The answer comparison shows the fork following the DGPA office calendars and the civil lunar dates.
+The second reason was to use a faster and more reliable module. The timings against the original module show the fork answering lookups more quickly. The answer comparison shows the fork following the DGPA office calendars and the civil lunar dates.
 
 ## What each version uses
 
@@ -93,3 +93,21 @@ DateTime::Calendar::Chinese, as called by the original module, disagrees with th
 | Every day of 2028, after the year is cached | 1166.16 ms | 0.50 ms |
 
 A published year on the fork is one TSV read and then hash lookups. The original builds a DateTime on every `is_tw_holiday` call, and `tw_holidays` walks every day of the year even when a table exists. A later `tw_holidays` call returns the cached hash on the original and a copied hash on the fork, so that one row is slower on the fork. Each original `is_tw_holiday` call rebuilds the DateTime, so a second pass over 2028 still takes about 1.17 s. The fork reuses the computed year, and the second pass over 2028 takes 0.50 ms.
+
+## Speed against Python holidays
+
+Measured on the same machine with the present module on perl 5.38.2 and the Python package `holidays` 0.111 on Python 3.12.3. Each timing is the median of five fresh processes. The Perl call is `is_tw_holiday` or `tw_holidays`. The Python call is `holidays.country_holidays("TW")`, then `.get(date(...))` for one day, or `years=` for one year. Python `holidays` defaults to public holidays and returned 22 days for 2026. The Perl module also returns weekends and the other office-calendar days. These rows compare lookup time.
+
+| Lookup | Fork | holidays 0.111 |
+|---|---:|---:|
+| Load the library | 1.97 ms | 36.65 ms |
+| First lookup of 2026-01-01, after the library is loaded | 3.77 ms | 2.97 ms |
+| `is_tw_holiday(2026, 1, 1)` or `.get`, mean of 5,000 calls | 1.22 µs | 0.49 µs |
+| Every day of 2026, one call at a time | 0.47 ms | 0.18 ms |
+| Holiday map for 2026, first call | 3.80 ms | 2.87 ms |
+| Holiday map for 2026, later call | 17.88 µs | 1.92 µs |
+| Holiday map for 2028, first call | 3.76 ms | 2.81 ms |
+| Every day of 2028, first pass | 4.28 ms | 0.39 ms |
+| Every day of 2028, after the year is cached | 0.48 ms | 0.19 ms |
+
+Loading the Perl module takes 1.97 ms. Importing `holidays` takes 36.65 ms. After that, `holidays` answers a repeated day lookup in 0.49 µs and a cached scan of 2026 in 0.18 ms. The fork answers those lookups in 1.22 µs and 0.47 ms. The first build of a year is close: 3.80 ms for the fork and 2.87 ms for `holidays` on 2026, and 3.76 ms and 2.81 ms on 2028.
