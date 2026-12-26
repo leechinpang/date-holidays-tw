@@ -27,12 +27,12 @@
       },
       "runtime" : {
          "requires" : {
-            "perl" : "5.044"
+            "perl" : "5.036"
          }
       },
       "test" : {
          "requires" : {
-            "Test2::V0" : "0"
+            "Test::More" : "0"
          }
       }
    },

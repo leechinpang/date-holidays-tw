@@ -1,5 +1,5 @@
 package Date::Holidays::TW;
-use v5.44;
+use v5.36;
 use utf8;
 
 our $VERSION = v0.9.0;
@@ -322,7 +322,7 @@ sub is_holiday ($self, $year, $month, $day) {
 }
 
 sub is_tw_holiday ($year, $month, $day) {
-    return holiday_on(year => $year, month => $month, day => $day);
+    return holiday_on($year, $month, $day);
 }
 
 sub tw_holidays ($year) {
@@ -364,20 +364,16 @@ sub year_holidays ($year) {
     return $cache{$key} = computed_year($key);
 }
 
-{
-    no warnings 'experimental::signature_named_parameters';
+sub real_date ($year, $month, $day) {
+    return 0 if $month < 1 || $month > 12;
+    return 0 if $day < 1 || $day > month_days($year, $month);
+    return 1;
+}
 
-    sub real_date (:$year, :$month, :$day) {
-        return 0 if $month < 1 || $month > 12;
-        return 0 if $day < 1 || $day > month_days($year, $month);
-        return 1;
-    }
-
-    sub holiday_on (:$year, :$month, :$day) {
-        return unless real_date(year => $year, month => $month, day => $day);
-        my $map = year_holidays($year);
-        return $map->{sprintf '%02d%02d', $month, $day};
-    }
+sub holiday_on ($year, $month, $day) {
+    return unless real_date($year, $month, $day);
+    my $map = year_holidays($year);
+    return $map->{sprintf '%02d%02d', $month, $day};
 }
 
 sub computed_year ($year) {
@@ -657,6 +653,9 @@ ordinary rule; those moves are listed in C<apply_makeup_moves>.
 The next year's calendar is announced at the end of June. Queries for
 years outside 1900-2100 should be avoided: the lunar table stops there,
 and Qingming is only defined for 1901-2100.
+
+The module is pure Perl. It needs Perl 5.36 or later and uses only
+core modules, on macOS and Linux.
 
 =head1 EXPORTABLE FUNCTIONS
 

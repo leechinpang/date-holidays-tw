@@ -1,4 +1,4 @@
-use Test2::V0;
+use Test::More;
 use utf8;
 
 use Date::Holidays::TW qw(is_tw_holiday tw_holidays);
@@ -29,27 +29,27 @@ is is_tw_holiday(1990, 4,  5), '民族掃墓節', '20th-century Qingming uses C=
 is is_tw_holiday(1990, 4,  4), '兒童節';
 
 # April 5 outside the supported Qingming range should not die.
-is is_tw_holiday(1900, 4,  5), F();
-is is_tw_holiday(2026, 2, 30), F(), 'impossible date is not a holiday';
-is is_tw_holiday(2027, 2, 29), F(), '2027 is not a leap year';
+ok !is_tw_holiday(1900, 4,  5);
+ok !is_tw_holiday(2026, 2, 30), 'impossible date is not a holiday';
+ok !is_tw_holiday(2027, 2, 29), '2027 is not a leap year';
 
 # These civil dates were wrong in the lunar table.
 is is_tw_holiday(1966, 1, 21), '春節', '1966 Lunar New Year';
-is is_tw_holiday(1966, 2, 21), F(), '1966 table had placed New Year a month late';
+ok !is_tw_holiday(1966, 2, 21), '1966 table had placed New Year a month late';
 is is_tw_holiday(2031, 6, 24), '端午節', '2031 Dragon Boat Festival';
 is is_tw_holiday(2031,10,  1), '中秋節', '2031 Mid-Autumn Festival';
-is is_tw_holiday(2031, 5, 26), F(), '2031 table had placed Dragon Boat a month early';
+ok !is_tw_holiday(2031, 5, 26), '2031 table had placed Dragon Boat a month early';
 
 # Table years stay authoritative: commemorative workdays and makeup Saturdays
 # are not holidays.
-is is_tw_holiday(2013, 2, 23), F(), '2013 makeup work Saturday';
-is is_tw_holiday(2013, 3,  8), F(), '2013 Women\'s Day was a workday';
-is is_tw_holiday(2021, 9,  3), F(), '2021 Armed Forces Day was a workday';
-is is_tw_holiday(2022, 1, 22), F(), '2022 makeup work Saturday';
-is is_tw_holiday(2013, 5,  1), F(), '2013 Labor Day was an office workday';
-is is_tw_holiday(2017, 5,  1), F(), '2017 Labor Day was an office workday';
-is is_tw_holiday(2018, 9,  3), F(), '2018 Armed Forces Day was an office workday';
-is is_tw_holiday(2020, 9,  3), F(), '2020 Armed Forces Day was an office workday';
+ok !is_tw_holiday(2013, 2, 23), '2013 makeup work Saturday';
+ok !is_tw_holiday(2013, 3,  8), '2013 Women\'s Day was a workday';
+ok !is_tw_holiday(2021, 9,  3), '2021 Armed Forces Day was a workday';
+ok !is_tw_holiday(2022, 1, 22), '2022 makeup work Saturday';
+ok !is_tw_holiday(2013, 5,  1), '2013 Labor Day was an office workday';
+ok !is_tw_holiday(2017, 5,  1), '2017 Labor Day was an office workday';
+ok !is_tw_holiday(2018, 9,  3), '2018 Armed Forces Day was an office workday';
+ok !is_tw_holiday(2020, 9,  3), '2020 Armed Forces Day was an office workday';
 is is_tw_holiday(2016, 5,  1), '星期六、星期日', '2016 Labor Day fell on Sunday';
 is is_tw_holiday(2025, 9, 28), '孔子誕辰紀念日';
 

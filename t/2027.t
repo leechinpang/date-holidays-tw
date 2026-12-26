@@ -1,4 +1,4 @@
-use Test2::V0;
+use Test::More;
 use utf8;
 
 use Date::Holidays::TW qw(is_tw_holiday tw_holidays);
@@ -14,6 +14,6 @@ is is_tw_holiday(2027, 9, 15), '中秋節';
 is is_tw_holiday(2027, 9, 28), '孔子誕辰紀念日/教師節';
 is is_tw_holiday(2027,10, 25), '臺灣光復暨金門古寧頭大捷紀念日';
 is is_tw_holiday(2027,12, 25), '行憲紀念日';
-is is_tw_holiday(2027, 1,  4), F(), 'ordinary Monday';
+ok !is_tw_holiday(2027, 1,  4), 'ordinary Monday';
 
 done_testing;

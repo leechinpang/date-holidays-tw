@@ -1,4 +1,6 @@
 {{$NEXT}}
+  - Require Perl 5.36. The module is pure Perl and uses only core modules.
+  - Run the tests with Test::More.
   - Correct lunar festival dates that were off by a day or a month outside 2013-2027.
   - Return undef for an impossible date instead of dying.
   - Use 開國紀念日 and 清明節 for computed years after the latest official calendar.
@@ -6,7 +8,6 @@
   - Treat Labor Day and Armed Forces Day as office workdays in years the DGPA calendar does not list them as holidays.
   - Name 2025-09-28 as 孔子誕辰紀念日.
   - Write TSV calendars from the CSV converter, including Big5 input.
-  - Require Perl 5.44.
   - Fix 2022 Lunar New Year names and the missing 0203 table key.
   - Drop empty table rows that marked makeup workdays and commemorative workdays.
   - Treat years with an official table as authoritative.

@@ -1,5 +1,1 @@
-requires 'perl', '5.044';
-
-on 'test' => sub {
-   requires 'Test2::V0';
-};
+requires 'perl', '5.036';
