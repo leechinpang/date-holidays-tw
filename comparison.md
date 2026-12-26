@@ -10,6 +10,8 @@ Installing the original module ran into its dependency chain. The module require
 
 The fork drops DateTime, DateTime::Calendar::Chinese, and DateTime::Astro. It is pure Perl, needs Perl 5.36 or later, and uses only core modules, on macOS and Linux.
 
+The second reason was to use a faster and more reliable module. The timings below show the fork answering lookups more quickly. The answer comparison shows the fork following the DGPA office calendars and the civil lunar dates.
+
 ## What each version uses
 
 | | Original `9a2b50a` | Fork `293be32` |
