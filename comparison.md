@@ -4,6 +4,12 @@ Measured 2026-12-26 on this machine with perl 5.38.2. The original module is `9a
 
 Each answer below is the string `is_tw_holiday` returns for that day. An empty result is a workday. Each timing is the median of five fresh processes.
 
+## Why this fork
+
+Installing the original module ran into its dependency chain. The module requires DateTime::Calendar::Chinese, and that module loads DateTime::Astro. DateTime::Astro is an XS module and needs the MPFR library. The install was difficult on an Intel Mac, and getting it working took some tweaking with assistance from AI.
+
+The fork drops DateTime, DateTime::Calendar::Chinese, and DateTime::Astro. It is pure Perl, needs Perl 5.36 or later, and uses only core modules, on macOS and Linux.
+
 ## What each version uses
 
 | | Original `9a2b50a` | Fork `293be32` |
