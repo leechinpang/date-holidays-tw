@@ -5,6 +5,7 @@ use utf8;
 our $VERSION = v0.9.0;
 
 use Exporter 'import';
+use Hash::Util qw(lock_hashref);
 our @EXPORT_OK = qw(is_tw_holiday tw_holidays);
 
 my %NATIONAL = (
@@ -334,8 +335,12 @@ sub is_tw_holiday ($year, $month, $day) {
 }
 
 sub tw_holidays ($year) {
-    my $map = year_holidays($year);
-    return { %{$map} };
+    state %locked;
+    my $key = int $year;
+    return $locked{$key} if exists $locked{$key};
+    my %copy = %{ year_holidays($key) };
+    lock_hashref(\%copy);
+    return $locked{$key} = \%copy;
 }
 
 # Published DGPA office calendars. A year that has one is answered from
@@ -686,7 +691,8 @@ Usage:
 
 This retrieve all Taiwan holidays of given year as a HashRef.
 With keys being Month + Day as 4-digit string and values being
-the name of the corresponding holiday.
+the name of the corresponding holiday. The returned hash is locked.
+A later call for the same year returns that same hash.
 
 =head1 METHODS
 

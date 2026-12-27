@@ -38,6 +38,7 @@ t/2027.t
 t/convert-from-csv.t
 t/date-check.t
 t/fallback.t
+t/locked-holidays.t
 t/lookup-cache.t
 t/numeric-dates.t
 t/official.t

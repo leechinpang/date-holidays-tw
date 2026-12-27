@@ -1,6 +1,6 @@
 # Lookup comparison
 
-Measured 2026-12-26 on this machine with perl 5.38.2. The original module is `9a2b50a`, the perltaiwan/Date-Holidays-TW tree after the v0.9.0 release commit. It uses DateTime 1.65 and DateTime::Calendar::Chinese 1.00. The present fork is `293be32` on `fun`. It is pure Perl, needs Perl 5.36 or later, and uses only core modules.
+Measured 2026-12-27 on this machine with perl 5.44.0. The original module is `9a2b50a`, the perltaiwan/Date-Holidays-TW tree after the v0.9.0 release commit. It uses DateTime 1.68 and DateTime::Calendar::Chinese 1.00. The present fork is the working tree after `e71e93a` on `fun`, including the locked `tw_holidays` hash. It is pure Perl, needs Perl 5.36 or later, and uses only core modules.
 
 Each answer below is the string `is_tw_holiday` returns for that day. An empty result is a workday. Each timing is the median of five fresh processes.
 
@@ -14,13 +14,13 @@ The second reason was to use a faster and more reliable module. The timings agai
 
 ## What each version uses
 
-| | Original `9a2b50a` | Fork `293be32` |
+| | Original `9a2b50a` | Present fork |
 |---|---|---|
 | Runtime | DateTime and DateTime::Calendar::Chinese | Perl 5.36 and core modules |
 | 2013–2027 | Embedded `%CAL` tables | DGPA office calendars in `lib/Date/Holidays/TW/calendar/` |
 | Other years in 1900–2100 | Fixed national days, Qingming, and lunar festivals from DateTime::Calendar::Chinese | Weekends, makeup days, current office names, and a civil lunar table for UTC+8 |
 | `is_tw_holiday` | Builds a DateTime on every call | Reads a cached year map |
-| `tw_holidays` | Walks the year once, then caches the hash | Builds or loads the year once, then returns a copy |
+| `tw_holidays` | Walks the year once, then caches the hash | Builds or loads the year once, then returns a locked hash |
 | Impossible date such as 2026-02-30 | DateTime dies | Returns no holiday |
 
 The original README says weekend makeup is unimplemented. The original tables for 2013–2027 include weekends and makeup days. Years outside those tables use the fallback festivals alone.
@@ -84,30 +84,30 @@ DateTime::Calendar::Chinese, as called by the original module, disagrees with th
 
 | Lookup | Original | Fork |
 |---|---:|---:|
-| `is_tw_holiday(2026, 1, 1)`, mean of 5,000 calls | 32.27 µs | 1.23 µs |
-| Every day of 2026, one call at a time | 479.10 ms | 0.47 ms |
-| `tw_holidays(2026)`, first call | 502.72 ms | 3.78 ms |
-| `tw_holidays(2026)`, later call | 6.91 µs | 18.12 µs |
-| `tw_holidays(2028)`, first call | 1181.63 ms | 3.75 ms |
-| Every day of 2028, first pass | 1167.37 ms | 4.27 ms |
-| Every day of 2028, after the year is cached | 1166.16 ms | 0.50 ms |
+| `is_tw_holiday(2026, 1, 1)`, mean of 5,000 calls | 57.75 µs | 0.61 µs |
+| Every day of 2026, one call at a time | 834.13 ms | 0.50 ms |
+| `tw_holidays(2026)`, first call | 778.39 ms | 0.28 ms |
+| `tw_holidays(2026)`, later call | 3.00 µs | 2.00 µs |
+| `tw_holidays(2028)`, first call | 1877.61 ms | 3.62 ms |
+| Every day of 2028, first pass | 1938.11 ms | 4.06 ms |
+| Every day of 2028, after the year is cached | 1888.14 ms | 0.27 ms |
 
-A published year on the fork is one TSV read and then hash lookups. The original builds a DateTime on every `is_tw_holiday` call, and `tw_holidays` walks every day of the year even when a table exists. A later `tw_holidays` call returns the cached hash on the original and a copied hash on the fork, so that one row is slower on the fork. Each original `is_tw_holiday` call rebuilds the DateTime, so a second pass over 2028 still takes about 1.17 s. The fork reuses the computed year, and the second pass over 2028 takes 0.50 ms.
+A published year on the fork is one TSV read and then hash lookups. The original builds a DateTime on every `is_tw_holiday` call, and `tw_holidays` walks every day of the year even when a table exists. A later `tw_holidays` call returns the cached hash on both versions. The fork locks that hash with `Hash::Util`, so a caller cannot change a holiday name in it. Each original `is_tw_holiday` call rebuilds the DateTime, so a second pass over 2028 still takes about 1.89 s. The fork reuses the computed year, and the second pass over 2028 takes 0.27 ms.
 
 ## Speed against Python holidays
 
-Measured on the same machine with the present module on perl 5.38.2 and the Python package `holidays` 0.111 on Python 3.12.3. Each timing is the median of five fresh processes. The Perl call is `is_tw_holiday` or `tw_holidays`. The Python call is `holidays.country_holidays("TW")`, then `.get(date(...))` for one day, or `years=` for one year. Python `holidays` defaults to public holidays and returned 22 days for 2026. The Perl module also returns weekends and the other office-calendar days. These rows compare lookup time.
+Measured on the same machine with the present module on perl 5.44.0 and the Python package `holidays` 0.111 on Python 3.12.13. Each timing is the median of five fresh processes. The Perl call is `is_tw_holiday` or `tw_holidays`. The Python call is `holidays.country_holidays("TW")`, then `.get(date(...))` for one day, or `years=` for one year. Python `holidays` defaults to public holidays and returned 22 days for 2026. The Perl module also returns weekends and the other office-calendar days. These rows compare lookup time. Library load is timed on its own. The other rows start after the library is loaded.
 
 | Lookup | Fork | holidays 0.111 |
 |---|---:|---:|
-| Load the library | 1.97 ms | 36.65 ms |
-| First lookup of 2026-01-01, after the library is loaded | 3.77 ms | 2.97 ms |
-| `is_tw_holiday(2026, 1, 1)` or `.get`, mean of 5,000 calls | 1.22 µs | 0.49 µs |
-| Every day of 2026, one call at a time | 0.47 ms | 0.18 ms |
-| Holiday map for 2026, first call | 3.80 ms | 2.87 ms |
-| Holiday map for 2026, later call | 17.88 µs | 1.92 µs |
-| Holiday map for 2028, first call | 3.76 ms | 2.81 ms |
-| Every day of 2028, first pass | 4.28 ms | 0.39 ms |
-| Every day of 2028, after the year is cached | 0.48 ms | 0.19 ms |
+| Load the library | 7.60 ms | 52.64 ms |
+| First lookup of 2026-01-01, after the library is loaded | 0.23 ms | 5.19 ms |
+| `is_tw_holiday(2026, 1, 1)` or `.get`, mean of 5,000 calls | 0.61 µs | 0.54 µs |
+| Every day of 2026, one call at a time | 0.50 ms | 5.59 ms |
+| Holiday map for 2026, first call | 0.28 ms | 4.98 ms |
+| Holiday map for 2026, later call | 2.00 µs | 3.92 µs |
+| Holiday map for 2028, first call | 3.62 ms | 4.75 ms |
+| Every day of 2028, first pass | 4.06 ms | 5.49 ms |
+| Every day of 2028, after the year is cached | 0.27 ms | 0.39 ms |
 
-Loading the Perl module takes 1.97 ms. Importing `holidays` takes 36.65 ms. After that, `holidays` answers a repeated day lookup in 0.49 µs and a cached scan of 2026 in 0.18 ms. The fork answers those lookups in 1.22 µs and 0.47 ms. The first build of a year is close: 3.80 ms for the fork and 2.87 ms for `holidays` on 2026, and 3.76 ms and 2.81 ms on 2028.
+Loading the Perl module takes 7.60 ms. Importing `holidays` takes 52.64 ms. After that, a repeated lookup of one day is close: 0.61 µs for the fork and 0.54 µs for `holidays`. The fork builds 2026 faster, 0.28 ms against 4.98 ms, and builds 2028 in 3.62 ms against 4.75 ms. A later holiday-map call is 2.00 µs for the fork and 3.92 µs for `holidays`. A cached scan of 2028 is 0.27 ms for the fork and 0.39 ms for `holidays`.

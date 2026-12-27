@@ -54,11 +54,13 @@ is is_tw_holiday(2016, 5,  1), '星期六、星期日', '2016 Labor Day fell on 
 is is_tw_holiday(2025, 9, 28), '孔子誕辰紀念日';
 
 my $cached = tw_holidays(2026);
-$cached->{'0101'} = 'MUTATED';
-is tw_holidays(2026)->{'0101'}, '開國紀念日', 'tw_holidays returns a copy';
+my $cached_mutated = eval { $cached->{'0101'} = 'MUTATED'; 1 };
+ok !$cached_mutated, 'tw_holidays returns a locked hash';
+is tw_holidays(2026)->{'0101'}, '開國紀念日', 'official cache stays unchanged';
 
 my $computed = tw_holidays(2028);
-$computed->{'0101'} = 'MUTATED';
-is tw_holidays(2028)->{'0101'}, '開國紀念日', 'computed tw_holidays returns a copy';
+my $computed_mutated = eval { $computed->{'0101'} = 'MUTATED'; 1 };
+ok !$computed_mutated, 'computed tw_holidays returns a locked hash';
+is tw_holidays(2028)->{'0101'}, '開國紀念日', 'computed cache stays unchanged';
 
 done_testing;
