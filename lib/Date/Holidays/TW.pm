@@ -280,7 +280,11 @@ sub add_days ($year, $month, $day, $n) {
 }
 
 sub shift_key ($key, $n) { return ymd(add_days(parts($key), $n)) }
-sub weekend_key ($key) { my $w = weekday(parts($key)); return $w == 0 || $w == 6 }
+sub weekend_on ($year, $month, $day) {
+    my $w = weekday($year, $month, $day);
+    return $w == 0 || $w == 6;
+}
+sub weekend_key ($key) { return weekend_on(parts($key)) }
 
 sub qingming_day ($year) {
     return 0 if $year < 1901 || $year > 2100;
@@ -326,10 +330,24 @@ sub is_holiday ($self, $year, $month, $day) {
     return is_tw_holiday($year, $month, $day);
 }
 
+# Integer MMDD map for the year most recently looked up.
+my ($lookup_year, $lookup_map);
+
+sub lookup_map ($year) {
+    my $key = int $year;
+    return $lookup_map if defined $lookup_year && $lookup_year == $key;
+    my $src = year_holidays($key);
+    my %int;
+    $int{$_ + 0} = $src->{$_} for keys %{$src};
+    $lookup_year = $key;
+    $lookup_map = \%int;
+    return $lookup_map;
+}
+
 sub is_tw_holiday ($year, $month, $day) {
     # Days 1-28 exist in every month, so the common lookup skips real_date.
     if ($month >= 1 && $month <= 12 && $day >= 1 && $day <= 28) {
-        return year_holidays($year)->{sprintf '%02d%02d', $month, $day};
+        return lookup_map($year)->{ $month * 100 + $day };
     }
     return holiday_on($year, $month, $day);
 }
@@ -387,8 +405,7 @@ sub real_date ($year, $month, $day) {
 
 sub holiday_on ($year, $month, $day) {
     return unless real_date($year, $month, $day);
-    my $map = year_holidays($year);
-    return $map->{sprintf '%02d%02d', $month, $day};
+    return lookup_map($year)->{ $month * 100 + $day };
 }
 
 sub computed_year ($year) {
@@ -401,10 +418,14 @@ sub computed_year ($year) {
 
     for my $yy ($year - 1 .. $year + 1) {
         next if $yy < 1900 || $yy > 2100;
-        for my $month (1 .. 12) {
+        # Neighbor years only need the month that can touch this year's makeup.
+        my ($month_from, $month_to) = (1, 12);
+        $month_from = 12 if $yy == $year - 1;
+        $month_to = 1 if $yy == $year + 1;
+        for my $month ($month_from .. $month_to) {
             for my $day (1 .. month_days($yy, $month)) {
                 $put->($yy, $month, $day, '星期六、星期日', 'weekend')
-                    if weekend_key(ymd($yy, $month, $day));
+                    if weekend_on($yy, $month, $day);
             }
         }
         $put->($yy, 1, 1, founder_name($yy), 'core');
@@ -522,7 +543,8 @@ sub computed_year ($year) {
             my $text = $name{$key};
             next unless defined $text;
             if ($text eq '星期六、星期日' && weekday($year, $month, $day) == 0) {
-                my $sat = shift_key($key, -1);
+                my ($sy, $sm, $sd) = add_days($year, $month, $day, -1);
+                my $sat = ymd($sy, $sm, $sd);
                 $text = '星期日'
                     if $year == 2013 && (!defined $name{$sat} || ($kind{$sat} // '') eq 'makeup');
             }
