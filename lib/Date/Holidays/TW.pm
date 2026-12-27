@@ -238,12 +238,10 @@ sub leap_year ($year) {
 }
 
 sub month_days ($year, $month) {
-    my @days = (
-        31,
-        leap_year($year) ? 29 : 28,
-        31, 30, 31, 30, 31, 31, 30, 31, 30, 31,
-    );
-    return $days[$month - 1];
+    state @days = (31, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31);
+    return if $month < 0 || $month > 12;
+    return 29 if $month == 2 && leap_year($year);
+    return $days[$month];
 }
 
 sub weekday ($year, $month, $day) {
@@ -253,8 +251,14 @@ sub weekday ($year, $month, $day) {
         + $shift[$month - 1] + $day) % 7;
 }
 
-sub ymd ($year, $month, $day) { sprintf '%04d-%02d-%02d', $year, $month, $day }
-sub parts ($key) { $key =~ /^(\d{4})-(\d{2})-(\d{2})/; return ($1 + 0, $2 + 0, $3 + 0) }
+# Internal date key: integer YYYYMMDD, for example 20280615.
+sub ymd ($year, $month, $day) { return $year * 10000 + $month * 100 + $day }
+sub parts ($key) {
+    my $day = $key % 100;
+    my $month = int($key / 100) % 100;
+    my $year = int($key / 10000);
+    return ($year, $month, $day);
+}
 
 sub add_days ($year, $month, $day, $n) {
     my $dir = $n >= 0 ? 1 : -1;
@@ -322,11 +326,15 @@ sub is_holiday ($self, $year, $month, $day) {
 }
 
 sub is_tw_holiday ($year, $month, $day) {
+    # Days 1-28 exist in every month, so the common lookup skips real_date.
+    if ($month >= 1 && $month <= 12 && $day >= 1 && $day <= 28) {
+        return year_holidays($year)->{sprintf '%02d%02d', $month, $day};
+    }
     return holiday_on($year, $month, $day);
 }
 
 sub tw_holidays ($year) {
-    my $map = year_holidays(sprintf '%04d', $year);
+    my $map = year_holidays($year);
     return { %{$map} };
 }
 
@@ -335,11 +343,12 @@ sub tw_holidays ($year) {
 # https://www.dgpa.gov.tw/informationlist?uid=30
 sub official_calendar ($year) {
     state %cache;
-    my $key = sprintf '%04d', $year;
+    my $key = int $year;
     return $cache{$key} if exists $cache{$key};
     my $pm = $INC{'Date/Holidays/TW.pm'};
     return $cache{$key} = undef if !defined $pm;
-    my $file = $pm =~ s{\.pm\z}{/calendar/$key.tsv}r;
+    my $stamp = sprintf '%04d', $key;
+    my $file = $pm =~ s{\.pm\z}{/calendar/$stamp.tsv}r;
     if (!-f $file) {
         return $cache{$key} = undef;
     }
@@ -357,7 +366,7 @@ sub official_calendar ($year) {
 
 sub year_holidays ($year) {
     state %cache;
-    my $key = sprintf '%04d', $year;
+    my $key = int $year;
     return $cache{$key} if exists $cache{$key};
     my $official = official_calendar($key);
     return $cache{$key} = $official if $official;
@@ -365,8 +374,9 @@ sub year_holidays ($year) {
 }
 
 sub real_date ($year, $month, $day) {
-    return 0 if $month < 1 || $month > 12;
-    return 0 if $day < 1 || $day > month_days($year, $month);
+    return 0 if $month < 1 || $month > 12 || $day < 1 || $day > 31;
+    return 0 if $day == 31 && ($month == 4 || $month == 6 || $month == 9 || $month == 11);
+    return 0 if $month == 2 && $day > (leap_year($year) ? 29 : 28);
     return 1;
 }
 
@@ -484,14 +494,14 @@ sub computed_year ($year) {
     }
 
     for my $yy (2024, 2025) {
-        my $last = '';
+        my $last = 0;
         for my $key (sort keys %kind) {
             my ($y, $month) = parts($key);
             next unless $y == $yy && $month <= 2;
             next unless ($kind{$key} // '') =~ /^(?:cny|bujia)$/;
-            $last = $key if $last eq '' || $key gt $last;
+            $last = $key if !$last || $key > $last;
         }
-        next if $last eq '';
+        next if !$last;
         my $sat = $last;
         do { $sat = shift_key($sat, 1) } until weekday(parts($sat)) == 6;
         $kind{$sat} = 'makeup';
@@ -573,14 +583,14 @@ sub place_qingming_pair ($name, $kind, $blocked) {
 
 sub apply_makeup_moves ($name, $kind) {
     my %move = (
-        '2016-02-20' => '2016-01-30',
-        '2017-03-25' => '',
-        '2017-05-20' => '2017-06-03',
-        '2019-02-02' => '2019-01-19',
-        '2020-03-28' => '2020-02-15',
-        '2022-01-29' => '2022-01-22',
-        '2023-09-30' => '2023-09-23',
-        '2025-02-01' => '2025-02-08',
+        20160220 => 20160130,
+        20170325 => '',
+        20170520 => 20170603,
+        20190202 => 20190119,
+        20200328 => 20200215,
+        20220129 => 20220122,
+        20230930 => 20230923,
+        20250201 => 20250208,
     );
     for my $from (sort keys %move) {
         next unless ($kind->{$from} // '') eq 'makeup';
@@ -591,7 +601,7 @@ sub apply_makeup_moves ($name, $kind) {
         $kind->{$to} = 'makeup';
         delete $name->{$to};
     }
-    for my $extra (qw(2021-02-20 2023-01-07)) {
+    for my $extra (20210220, 20230107) {
         $kind->{$extra} = 'makeup';
         delete $name->{$extra};
     }
