@@ -9,10 +9,14 @@ The CSV can be downloaded from:
 Download the file named like: 116年中華民國政府行政機關辦公日曆表
 
 Most of those CSV files are UTF-8. The 2025 update is Big5. This program
-accepts either encoding and writes the TSV calendar used by the module:
+accepts either encoding and writes the calendar file used by the module:
 
     perl ./dev-bin/convert-from-csv.pl ~/Downloads/116年中華民國政府行政機關辦公日曆表.csv \
-        > lib/Date/Holidays/TW/calendar/2027.tsv
+        > lib/Date/Holidays/TW/calendar/2027.pm
+
+The calendar is a Perl file that gives the rows as one string: MMDD, a
+tab, and the name on each line. It is a .pm file because the build
+installs only .pm and .pod files from lib/. Add the new file to MANIFEST.
 
 =cut
 
@@ -83,15 +87,28 @@ sub entries (@lines) {
     } @lines;
 }
 
-sub tsv_source (@triples) {
+# The module splits the rows on tabs and newlines, so a name cannot hold
+# a tab. The heredoc is quoted: a quote or a backslash in a name is kept
+# as it is.
+sub calendar_source (@triples) {
     my %day;
     for (my $i = 0; $i < @triples; $i += 3) {
         my ($year, $mmdd, $name) = @triples[$i, $i + 1, $i + 2];
+        die "$year$mmdd: the holiday name holds a tab\n" if $name =~ /\t/;
         $day{$mmdd} = $name;
     }
-    return join "\n", (map { "$_\t$day{$_}" } sort keys %day), '';
+    return join "\n",
+        'use strict;',
+        'use utf8;',
+        '',
+        '# Days off in one DGPA office calendar: MMDD, a tab, and the name.',
+        '# dev-bin/convert-from-csv.pl writes this file from the DGPA CSV.',
+        q{<<'TSV';},
+        (map { "$_\t$day{$_}" } sort keys %day),
+        'TSV',
+        '';
 }
 
 die "usage: $0 calendar.csv\n" unless defined $ARGV[0];
 binmode STDOUT, ':utf8';
-print tsv_source(entries(data_lines(slurp_calendar($ARGV[0]))));
+print calendar_source(entries(data_lines(slurp_calendar($ARGV[0]))));

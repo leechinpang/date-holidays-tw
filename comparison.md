@@ -92,7 +92,7 @@ DateTime::Calendar::Chinese, as called by the original module, disagrees with th
 | Every day of 2028, first pass | 2174.11 ms | 1.94 ms |
 | Every day of 2028, after the year is cached | 1945.20 ms | 0.24 ms |
 
-A published year on the fork is one TSV read and then hash lookups. The original builds a DateTime on every `is_tw_holiday` call, and `tw_holidays` walks every day of the year even when a table exists. A later `tw_holidays` call returns the cached hash on both versions. The fork locks that hash with `Hash::Util`, so a caller cannot change a holiday name in it. Each original `is_tw_holiday` call rebuilds the DateTime, so a second pass over 2028 still takes about 1.95 s. The fork reuses the computed year, and the second pass over 2028 takes 0.24 ms. The first 2028 map is 1.76 ms, down from 3.62 ms before the future-year build change.
+A published year on the fork is one calendar file read and then hash lookups. The original builds a DateTime on every `is_tw_holiday` call, and `tw_holidays` walks every day of the year even when a table exists. A later `tw_holidays` call returns the cached hash on both versions. The fork locks that hash with `Hash::Util`, so a caller cannot change a holiday name in it. Each original `is_tw_holiday` call rebuilds the DateTime, so a second pass over 2028 still takes about 1.95 s. The fork reuses the computed year, and the second pass over 2028 takes 0.24 ms. The first 2028 map is 1.76 ms, down from 3.62 ms before the future-year build change.
 
 ## Speed against Python holidays
 

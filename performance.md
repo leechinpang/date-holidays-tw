@@ -6,7 +6,7 @@ The work used Devel::NYTProf 6.16 on perl 5.44.0. A profiler shows where time go
 
 ## What was slow
 
-A published year such as 2026 is read from `lib/Date/Holidays/TW/calendar/2026.tsv` and then cached. A future year such as 2028 has no file, so the first lookup builds the year in `computed_year`. After that, both kinds of year answer from a cache.
+A published year such as 2026 is read from `lib/Date/Holidays/TW/calendar/2026.pm` and then cached. A future year such as 2028 has no file, so the first lookup builds the year in `computed_year`. After that, both kinds of year answer from a cache.
 
 Three costs remained:
 
@@ -62,7 +62,7 @@ In the comparison measurement, that repeated lookup is 0.45 µs. Python `holiday
 
 ## What stayed the same
 
-- Official years 2013–2027 are still answered from the DGPA TSV files.
+- Official years 2013–2027 are still answered from the DGPA calendar files.
 - Other years in 1900–2100 are still computed, then cached.
 - `tw_holidays` still returns holiday names under `MMDD` string keys.
 - Impossible dates still return no holiday.

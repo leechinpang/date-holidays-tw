@@ -1,3 +1,9 @@
+use strict;
+use utf8;
+
+# Days off in one DGPA office calendar: MMDD, a tab, and the name.
+# dev-bin/convert-from-csv.pl writes this file from the DGPA CSV.
+<<'TSV';
 0101	中華民國開國紀念日
 0104	星期六、星期日
 0105	星期六、星期日
@@ -113,3 +119,4 @@
 1220	星期六、星期日
 1226	星期六、星期日
 1227	星期六、星期日
+TSV

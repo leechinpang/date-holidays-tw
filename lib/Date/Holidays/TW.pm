@@ -367,26 +367,26 @@ sub tw_holidays ($year) {
 # Published DGPA office calendars. A year that has one is answered from
 # that record. Other years are computed.
 # https://www.dgpa.gov.tw/informationlist?uid=30
+#
+# Each calendar is a Perl file that gives its rows as one string: MMDD,
+# a tab, and the name on each line. It is a .pm file because the build
+# installs only .pm and .pod files from lib/, and it is found through
+# @INC like the module itself. A year with no file has no record.
 sub official_calendar ($year) {
     state %cache;
     my $key = int $year;
     return $cache{$key} if exists $cache{$key};
-    my $pm = $INC{'Date/Holidays/TW.pm'};
-    return $cache{$key} = undef if !defined $pm;
-    my $stamp = sprintf '%04d', $key;
-    my $file = $pm =~ s{\.pm\z}{/calendar/$stamp.tsv}r;
-    if (!-f $file) {
-        return $cache{$key} = undef;
+    my $file = sprintf 'Date/Holidays/TW/calendar/%04d.pm', $key;
+    my ($rows, $error);
+    {
+        local ($@, $!);
+        $rows = do $file;
+        $error = $@;
     }
-    open my $fh, '<:utf8', $file or die $!;
-    my %holidays;
-    while (my $line = <$fh>) {
-        chomp $line;
-        next if $line eq '';
-        my ($mmdd, $name) = split /\t/, $line, 2;
-        $holidays{$mmdd} = $name;
-    }
-    close $fh;
+    die "$file: $error" if $error ne '';
+    return $cache{$key} = undef if !defined $rows;
+    die "$file does not give calendar rows\n" if ref $rows;
+    my %holidays = split /[\t\n]/, $rows;
     return $cache{$key} = \%holidays;
 }
 
