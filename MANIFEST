@@ -46,6 +46,7 @@ t/lookup-cache.t
 t/numeric-dates.t
 t/official.t
 t/packaging.t
+t/prereqs.t
 t/qingming-century.t
 t/repeat-lookup.t
 t/simple.t

@@ -4,6 +4,7 @@ author:
   - 'Kang-min Liu C<< <gugod@gugod.org> >>'
   - 'Wei-Hon Chen'
 build_requires:
+  Test2::Plugin::NoWarnings: '0'
   Test::More: '0'
 requires:
   perl: '5.036'

@@ -32,6 +32,7 @@
       },
       "test" : {
          "requires" : {
+            "Test2::Plugin::NoWarnings" : "0",
             "Test::More" : "0"
          }
       }

@@ -1,6 +1,7 @@
 {{$NEXT}}
   - Require Perl 5.36. The module is pure Perl and uses only core modules.
   - Run the tests with Test::More.
+  - Declare Test2::Plugin::NoWarnings, which the newer tests load, as a test requirement.
   - Correct lunar festival dates that were off by a day or a month outside 2013-2027.
   - Return undef for an impossible date instead of dying.
   - Use 開國紀念日 and 清明節 for computed years after the latest official calendar.
