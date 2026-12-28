@@ -13,6 +13,7 @@
   - Treat years with an official table as authoritative.
   - Detect Lunar New Year's Eve on both lunar 12/29 and 12/30.
   - Correct the Qingming fallback formula and April 4-6 window.
+  - Correct Qingming for the century years: April 4 in 2000 and April 5 in 2100.
   - Return a copy from tw_holidays so callers cannot mutate the cache.
 
 v0.9.0 2026-10-19T22:02:23+0900

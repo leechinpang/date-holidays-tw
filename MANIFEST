@@ -45,5 +45,6 @@ t/locked-holidays.t
 t/lookup-cache.t
 t/numeric-dates.t
 t/official.t
+t/qingming-century.t
 t/repeat-lookup.t
 t/simple.t

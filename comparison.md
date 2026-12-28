@@ -76,7 +76,7 @@ DateTime::Calendar::Chinese, as called by the original module, disagrees with th
 | 2031 端午節 | 2031-05-25 | 2031-06-24 |
 | 2031 中秋節 | 2031-09-01 | 2031-10-01 |
 
-1966 has 365 days. The versions agree on 254 days and differ on 111. The original marks 10 holidays. Its Qingming line computes a century constant and then uses 4.81 for every year, so 1966 falls on April 4 and the result for that day is 兒童節. The fork uses 5.59 before 2001, returns 民族掃墓節 on 1966-04-05, and also marks the 補假 and 調整放假日 that follow the festivals.
+1966 has 365 days. The versions agree on 254 days and differ on 111. The original marks 10 holidays. Its Qingming line computes a century constant and then uses 4.81 for every year, so 1966 falls on April 4 and the result for that day is 兒童節. The fork uses 5.59 before 2000, returns 民族掃墓節 on 1966-04-05, and also marks the 補假 and 調整放假日 that follow the festivals.
 
 2031 has 365 days. The versions agree on 251 days and differ on 114. The original marks 10 holidays. The fork marks 119, including the corrected 端午節 and 中秋節, 清明節 on 04-05, and the current office holidays.
 

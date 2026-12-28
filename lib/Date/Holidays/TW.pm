@@ -289,7 +289,10 @@ sub weekend_key ($key) { return weekend_on(parts($key)) }
 sub qingming_day ($year) {
     return 0 if $year < 1901 || $year > 2100;
     my $Y = $year % 100;
-    my $C = $year < 2001 ? 5.59 : 4.81;
+    # A century year is year 0 here, so it takes the constant of the
+    # century it opens: 2000 goes with 4.81. 2100 opens the next one,
+    # 4.81 + 100 * 0.2422 - 24 = 5.03; 2004-2096 hold 24 leap days.
+    my $C = $year < 2000 ? 5.59 : $year < 2100 ? 4.81 : 5.03;
     return int($Y * 0.2422 + $C) - int($Y / 4);
 }
 
