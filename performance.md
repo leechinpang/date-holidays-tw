@@ -34,15 +34,15 @@ After the year was cached, `is_tw_holiday` still called `real_date`, and `real_d
 
 The answers did not change. In the check that chose this, 200,000 cached lookups fell from 1.089 s to 0.259 s.
 
-## Locked holiday hash
+## Holiday hash copy
 
 `tw_holidays` copied the cached hash on every call. The copy was the later-call cost: about 23.5 µs, against 0.037 µs to return the cached reference.
 
-Returning the internal cache would let a caller change a later lookup. `Hash::Util::lock_hashref` prevents that change, but a locked hash is also restricted: reading a missing key dies. `is_tw_holiday` reads missing keys for workdays, so the internal cache stays unlocked.
+Returning the internal cache would let a caller change a later lookup. A later change locked one copy with `Hash::Util::lock_hashref` and returned that same hash. The lock stopped a caller assignment, and a later call fell to 2.00 µs. A locked hash is also restricted: reading a missing key dies. Callers read missing keys for workdays, so that lock was withdrawn.
 
-`tw_holidays` copies the year once, locks that copy, and returns the same locked hash on later calls. A caller assignment dies. `exists` on a missing key still returns false. Reading a missing key on the returned hash now dies, so a workday check should use `is_tw_holiday` or `exists`.
+`tw_holidays` copies the cached year on every call again. A caller can edit the returned hash. The cache stays unchanged. A missing workday key is absent, and reading it returns undef.
 
-In the comparison measurement, a later `tw_holidays(2026)` call is 2.00 µs.
+On 2027-01-02, with the same later-call measurement used in `comparison.md`, a later `tw_holidays(2026)` call is 13.83 µs.
 
 ## Future-year build
 
@@ -63,7 +63,7 @@ In the comparison measurement, that repeated lookup is 0.45 µs. Python `holiday
 ## What stayed the same
 
 - Official years 2013–2027 are still answered from the DGPA calendar files.
-- Other years in 1900–2100 are still computed, then cached.
+- Other years are still computed, then cached. Outside 1900–2100 that computation still returns weekends and the fixed national days.
 - `tw_holidays` still returns holiday names under `MMDD` string keys.
 - Impossible dates still return no holiday.
-- The module still needs Perl 5.36 or later and core modules only. `Hash::Util` is a core module.
+- The module still needs Perl 5.36 or later and core modules only.

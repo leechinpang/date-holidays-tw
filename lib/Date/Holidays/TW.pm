@@ -5,7 +5,6 @@ use utf8;
 our $VERSION = v0.9.0;
 
 use Exporter 'import';
-use Hash::Util qw(lock_hashref);
 our @EXPORT_OK = qw(is_tw_holiday tw_holidays);
 
 my %NATIONAL = (
@@ -356,12 +355,8 @@ sub is_tw_holiday ($year, $month, $day) {
 }
 
 sub tw_holidays ($year) {
-    state %locked;
     my $key = int $year;
-    return $locked{$key} if exists $locked{$key};
-    my %copy = %{ year_holidays($key) };
-    lock_hashref(\%copy);
-    return $locked{$key} = \%copy;
+    return { %{ year_holidays($key) } };
 }
 
 # Published DGPA office calendars. A year that has one is answered from
@@ -420,7 +415,6 @@ sub computed_year ($year) {
     };
 
     for my $yy ($year - 1 .. $year + 1) {
-        next if $yy < 1900 || $yy > 2100;
         # Neighbor years only need the month that can touch this year's makeup.
         my ($month_from, $month_to) = (1, 12);
         $month_from = 12 if $yy == $year - 1;
@@ -448,9 +442,12 @@ sub computed_year ($year) {
             $put->($yy, $month, $day, $text, $knd);
         }
         if ($yy >= 2023) {
-            my ($month, $day) = (lunar_dates($yy))[0]->@[0, 1];
-            my ($py, $pm, $pd) = add_days($yy, $month, $day, -1);
-            $put->($py, $pm, $pd, '小年夜', 'cny');
+            my @lunar = lunar_dates($yy);
+            if (@lunar) {
+                my ($month, $day) = $lunar[0]->@[0, 1];
+                my ($py, $pm, $pd) = add_days($yy, $month, $day, -1);
+                $put->($py, $pm, $pd, '小年夜', 'cny');
+            }
         }
         place_observed($yy, $put);
     }
@@ -690,9 +687,14 @@ still matches those records.
 A few makeup Saturdays were published on a different week from the
 ordinary rule; those moves are listed in C<apply_makeup_moves>.
 
-The next year's calendar is announced at the end of June. Queries for
-years outside 1900-2100 should be avoided: the lunar table stops there,
-and Qingming is only defined for 1901-2100.
+The next year's calendar is announced at the end of June. Outside
+1900-2100 the lunar table has no row, so 除夕, 春節, 端午, and 中秋
+are omitted. Qingming is placed only for 1901-2100. Weekends and the
+fixed national days are still returned.
+
+Labor Day is an office holiday from 2026, when the DGPA calendars
+start listing it. A computed year before 2026 leaves a weekday
+May 1 as a workday.
 
 The module is pure Perl. It needs Perl 5.36 or later and uses only
 core modules, on macOS and Linux.
@@ -716,8 +718,8 @@ Usage:
 
 This retrieve all Taiwan holidays of given year as a HashRef.
 With keys being Month + Day as 4-digit string and values being
-the name of the corresponding holiday. The returned hash is locked.
-A later call for the same year returns that same hash.
+the name of the corresponding holiday. The returned hash is a copy.
+A workday key is absent, and reading it returns undef.
 
 =head1 METHODS
 
