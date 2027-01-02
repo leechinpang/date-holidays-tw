@@ -34,8 +34,14 @@ DESCRIPTION
     When a year has a published DGPA office calendar, that record is the
     answer. The calendars for 2013 through 2027 are shipped with the
     module. Other years use the computation. The next year's calendar is
-    announced at the end of June. Queries outside 1900-2100 should be
-    avoided.
+    announced at the end of June. Outside 1900-2100 the lunar table has
+    no row, so the lunar festivals are omitted. Qingming is placed only
+    for 1901-2100. Weekends and the fixed national days are still
+    returned.
+
+    Labor Day is an office holiday from 2026, when the DGPA calendars
+    start listing it. A computed year before 2026 leaves a weekday
+    May 1 as a workday.
 
     The module is pure Perl. It needs Perl 5.36 or later and uses only
     core modules, on macOS and Linux.
@@ -59,7 +65,8 @@ EXPORTABLE FUNCTIONS
 
     This retrieve all Taiwan holidays of given year as a HashRef. With keys
     being Month + Day as 4-digit string and values being the name of the
-    corresponding holiday.
+    corresponding holiday. The returned hash is a copy. A workday key is
+    absent, and reading it returns undef.
 
 METHODS
 
